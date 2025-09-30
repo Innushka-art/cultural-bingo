@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cultural Bingo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            direction: ltr;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 700px;
+            width: 100%;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+        
+        .instructions {
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .instructions p {
+            margin: 5px 0;
+            color: #555;
+        }
+        
+        .bingo-board {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin: 20px 0;
+        }
+        
+        .bingo-cell {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border: 3px solid #fff;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 8px;
+            text-align: center;
+            font-size: 0.85em;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        
+        .bingo-cell:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+        }
+        
+        .bingo-cell.marked {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border-color: #00f2fe;
+            transform: scale(0.95);
+        }
+        
+        .bingo-cell.marked::after {
+            content: '✓';
+            font-size: 2em;
+            position: absolute;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .bingo-cell.free {
+            background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+            font-size: 1em;
+            cursor: default;
+        }
+        
+        .bingo-cell.free:hover {
+            transform: none;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .celebration {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            text-align: center;
+            z-index: 1000;
+            animation: popIn 0.5s ease;
+        }
+        
+        @keyframes popIn {
+            0% { transform: translate(-50%, -50%) scale(0); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+        
+        .celebration h2 {
+            color: #667eea;
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+        
+        .celebration p {
+            font-size: 1.5em;
+            color: #666;
+        }
+        
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌍 Cultural Bingo 🌍</h1>
+        <p class="subtitle">בינגו תרבותי - Find classmates who match each square!</p>
+        
+        <div class="instructions">
+            <p><strong>📝 How to play:</strong></p>
+            <p>• Click on a square when you find someone who matches it</p>
+            <p>• Get 5 in a row (horizontal, vertical, or diagonal) to win!</p>
+            <p>• The center square is FREE ⭐</p>
+        </div>
+        
+        <div class="bingo-board" id="bingoBoard"></div>
+        
+        <div class="buttons">
+            <button onclick="resetBoard()">🔄 New Board</button>
+            <button onclick="clearMarks()">✖️ Clear Marks</button>
+        </div>
+    </div>
+    
+    <div class="overlay" id="overlay"></div>
+    <div class="celebration" id="celebration">
+        <h2>🎉 BINGO! 🎉</h2>
+        <p>You found 5 in a row!</p>
+        <button onclick="closeCelebration()">Continue Playing</button>
+    </div>
+
+    <script>
+        const prompts = [
+            "Has celebrated a wedding tradition",
+            "Knows a traditional recipe",
+            "Has attended a religious ceremony",
+            "Speaks more than one language",
+            "Has traveled to another country",
+            "Wears traditional clothing sometimes",
+            "Celebrates a unique family tradition",
+            "Has tried food from 5+ countries",
+            "Knows folk songs or dances",
+            "Has family from another country",
+            "Celebrates holidays differently than friends",
+            "Has participated in a cultural festival",
+            "Knows stories from ancestors",
+            "Has a meaningful cultural symbol",
+            "Learned customs from grandparents",
+            "Has friends from different cultures",
+            "Has seen traditional performances",
+            "Knows traditional games",
+            "Has cultural artifacts at home",
+            "Respects multiple cultural traditions",
+            "Has experienced culture shock",
+            "Knows traditional crafts",
+            "Has multicultural family members",
+            "Values cultural diversity"
+        ];
+
+        let board = [];
+        let marked = Array(25).fill(false);
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function createBoard() {
+            const shuffled = shuffleArray(prompts);
+            board = shuffled.slice(0, 24);
+            board.splice(12, 0, "FREE SPACE");
+            marked = Array(25).fill(false);
+            marked[12] = true;
+            renderBoard();
+        }
+
+        function renderBoard() {
+            const boardElement = document.getElementById('bingoBoard');
+            boardElement.innerHTML = '';
+            
+            board.forEach((prompt, index) => {
+                const cell = document.createElement('div');
+                cell.className = 'bingo-cell';
+                if (index === 12) {
+                    cell.className += ' free';
+                }
+                if (marked[index]) {
+                    cell.className += ' marked';
+                }
+                cell.textContent = prompt;
+                cell.onclick = () => toggleCell(index);
+                boardElement.appendChild(cell);
+            });
+        }
+
+        function toggleCell(index) {
+            if (index === 12) return;
+            marked[index] = !marked[index];
+            renderBoard();
+            checkWin();
+        }
+
+        function checkWin() {
+            const winPatterns = [
+                [0,1,2,3,4], [5,6,7,8,9], [10,11,12,13,14], [15,16,17,18,19], [20,21,22,23,24],
+                [0,5,10,15,20], [1,6,11,16,21], [2,7,12,17,22], [3,8,13,18,23], [4,9,14,19,24],
+                [0,6,12,18,24], [4,8,12,16,20]
+            ];
+
+            for (let pattern of winPatterns) {
+                if (pattern.every(i => marked[i])) {
+                    showCelebration();
+                    return;
+                }
+            }
+        }
+
+        function showCelebration() {
+            document.getElementById('overlay').style.display = 'block';
+            document.getElementById('celebration').style.display = 'block';
+        }
+
+        function closeCelebration() {
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('celebration').style.display = 'none';
+        }
+
+        function resetBoard() {
+            createBoard();
+        }
+
+        function clearMarks() {
+            marked = Array(25).fill(false);
+            marked[12] = true;
+            renderBoard();
+        }
+
+        createBoard();
+    </script>
+</body>
+</html>
